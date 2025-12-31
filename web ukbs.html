@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNBROKEN BROTHERS</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: white;
+        }
+        
+        .header {
+            background: black;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        .nav button {
+            background: none;
+            border: none;
+            color: white;
+            margin-left: 10px;
+            padding: 10px 15px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .content {
+            padding: 15px;
+        }
+        
+        .big-button {
+            background: black;
+            color: white;
+            border: none;
+            padding: 25px;
+            font-size: 24px;
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            border: 2px solid black;
+            border-radius: 15px;
+            overflow: hidden;
+            background: white;
+            position: relative;
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10;
+        }
+        
+        /* FOTO FIX - TIDAK GEPENG */
+        .photo-container {
+            width: 100%;
+            height: 180px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* INI YANG BIKIN TIDAK GEPENG */
+            background: white;
+        }
+        
+        .card-info {
+            padding: 15px;
+        }
+        
+        .modal-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            border: 4px solid black;
+            z-index: 1001;
+            display: none;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .input-group select,
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid black;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        .photo-area {
+            border: 2px dashed black;
+            padding: 25px;
+            text-align: center;
+            margin: 15px 0;
+            font-size: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .cancel-btn {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .save-btn {
+            background: #00aa00;
+            color: white;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: black;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 1002;
+            display: none;
+        }
+        
+        .footer {
+            background: black;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">UNBROKEN BROTHERS</div>
+        <div class="nav">
+            <button onclick="showMembers()">ANGGOTA</button>
+            <button onclick="showHistory()">SEJARAH</button>
+        </div>
+    </div>
+    
+    <div class="content" id="mainContent">
+        <h1>DAFTAR ANGGOTA</h1>
+        
+        <button class="big-button" onclick="showModal()">+ TAMBAH ANGGOTA BARU</button>
+        
+        <div style="font-size: 18px; margin: 15px 0;">
+            Total: <span id="memberCount">0</span> anggota
+        </div>
+        
+        <div class="grid" id="membersGrid">
+        </div>
+    </div>
+    
+    <div class="content" id="historyContent" style="display: none;">
+        <h1>SEJARAH UKBS</h1>
+        <div id="historyText"></div>
+    </div>
+    
+    <div class="modal-bg" id="modalBg" onclick="hideModal()"></div>
+    
+    <div class="modal-box" id="modalBox">
+        <h2 style="text-align: center; margin-bottom: 25px;">TAMBAH ANGGOTA</h2>
+        
+        <div class="input-group">
+            <label>JABATAN</label>
+            <select id="position">
+                <option value="">Pilih Jabatan</option>
+                <option value="ketua-ukbs1">KETUA UKBS 1</option>
+                <option value="wakil-ukbs1">WAKIL UKBS 1</option>
+                <option value="ketua-ukbs2">KETUA UKBS 2</option>
+                <option value="wakil-ukbs2">WAKIL UKBS 2</option>
+                <option value="ketua-lukbs">KETUA LUKBS</option>
+                <option value="wakil-lukbs">WAKIL LUKBS</option>
+                <option value="pembuat-web">PEMBUAT WEB</option>
+                <option value="panglima">PANGLIMA</option>
+                <option value="member">MEMBER</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label>NAMA ANGGOTA</label>
+            <input type="text" id="name" placeholder="Masukkan nama">
+        </div>
+        
+        <div class="input-group">
+            <label>FOTO (Opsional)</label>
+            <div class="photo-area" onclick="document.getElementById('photoInput').click()">
+                📷 KETUK UNTUK PILIH FOTO
+            </div>
+            <input type="file" id="photoInput" accept="image/*" style="display: none;">
+        </div>
+        
+        <div class="modal-buttons">
+            <button class="cancel-btn" onclick="hideModal()">BATAL</button>
+            <button class="save-btn" onclick="addMember()">SIMPAN</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <div class="footer">
+        UNBROKEN BROTHERS © 2024
+    </div>
+
+    <script>
+        // Data
+        let members = [];
+        let nextId = 1;
+        
+        // Load data
+        function loadData() {
+            const saved = localStorage.getItem('members');
+            if (saved) {
+                members = JSON.parse(saved);
+                if (members.length > 0) {
+                    nextId = Math.max(...members.map(m => m.id)) + 1;
+                }
+                if (members.length === 0) {
+                    addDefaultMember();
+                }
+            } else {
+                addDefaultMember();
+            }
+            updateDisplay();
+        }
+        
+        function addDefaultMember() {
+            members.push({
+                id: nextId++,
+                name: "WKWK",
+                position: "ketua-ukbs1",
+                positionName: "KETUA UKBS 1",
+                date: new Date().toLocaleDateString('id-ID'),
+                photo: null
+            });
+            saveData();
+        }
+        
+        function saveData() {
+            localStorage.setItem('members', JSON.stringify(members));
+        }
+        
+        // Modal
+        function showModal() {
+            document.getElementById('modalBg').style.display = 'block';
+            document.getElementById('modalBox').style.display = 'block';
+            document.getElementById('position').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('photoInput').value = '';
+            document.getElementById('photoArea').innerHTML = '📷 KETUK UNTUK PILIH FOTO';
+        }
+        
+        function hideModal() {
+            document.getElementById('modalBg').style.display = 'none';
+            document.getElementById('modalBox').style.display = 'none';
+        }
+        
+        // Add member
+        function addMember() {
+            const position = document.getElementById('position').value;
+            const name = document.getElementById('name').value.trim();
+            const photoFile = document.getElementById('photoInput').files[0];
+            
+            if (!position) {
+                showMessage('Pilih jabatan dulu!', 'error');
+                return;
+            }
+            
+            if (!name) {
+                showMessage('Masukkan nama!', 'error');
+                return;
+            }
+            
+            if (position !== 'member') {
+                const existing = members.find(m => m.position === position);
+                if (existing) {
+                    showMessage('Jabatan ini sudah ada!', 'error');
+                    return;
+                }
+            }
+            
+            const newMember = {
+                id: nextId++,
+                name: name.toUpperCase(),
+                position: position,
+                positionName: getPositionName(position),
+                date: new Date().toLocaleDateString('id-ID')
+            };
+            
+            if (photoFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        // RESIZE DENGAN ASPECT RATIO TERJAGA
+                        const maxSize = 200;
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        // Hitung aspect ratio
+                        const aspectRatio = width / height;
+                        
+                        if (width > height) {
+                            // Landscape
+                            if (width > maxSize) {
+                                width = maxSize;
+                                height = width / aspectRatio;
+                            }
+                        } else {
+                            // Portrait
+                            if (height > maxSize) {
+                                height = maxSize;
+                                width = height * aspectRatio;
+                            }
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        ctx.drawImage(img, 0, 0, width, height);
+                        newMember.photo = canvas.toDataURL('image/jpeg', 0.8);
+                        saveMember(newMember);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(photoFile);
+            } else {
+                saveMember(newMember);
+            }
+        }
+        
+        function getPositionName(position) {
+            const names = {
+                'ketua-ukbs1': 'KETUA UKBS 1',
+                'wakil-ukbs1': 'WAKIL UKBS 1',
+                'ketua-ukbs2': 'KETUA UKBS 2',
+                'wakil-ukbs2': 'WAKIL UKBS 2',
+                'ketua-lukbs': 'KETUA LUKBS',
+                'wakil-lukbs': 'WAKIL LUKBS',
+                'pembuat-web': 'PEMBUAT WEB',
+                'panglima': 'PANGLIMA',
+                'member': 'MEMBER'
+            };
+            return names[position] || position;
+        }
+        
+        function saveMember(member) {
+            members.push(member);
+            saveData();
+            updateDisplay();
+            showMessage(member.name + ' berhasil ditambahkan!', 'success');
+            hideModal();
+        }
+        
+        // Delete member
+        function deleteMember(id) {
+            if (confirm('Yakin hapus anggota ini?')) {
+                members = members.filter(member => member.id !== id);
+                saveData();
+                updateDisplay();
+                showMessage('Anggota berhasil dihapus!', 'success');
+            }
+        }
+        
+        // Update display
+        function updateDisplay() {
+            const grid = document.getElementById('membersGrid');
+            const count = document.getElementById('memberCount');
+            
+            count.textContent = members.length;
+            grid.innerHTML = '';
+            
+            members.forEach((member, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                let photoHTML = '';
+                if (member.photo) {
+                    photoHTML = `<div class="photo-container"><img src="${member.photo}" alt="${member.name}"></div>`;
+                } else {
+                    let emoji = '👤';
+                    if (member.position === 'pembuat-web') emoji = '💻';
+                    if (member.position === 'panglima') emoji = '⚔️';
+                    if (member.position.includes('ketua')) emoji = '👑';
+                    if (member.position.includes('wakil')) emoji = '⭐';
+                    
+                    photoHTML = `<div class="photo-container" style="font-size:60px;">${emoji}</div>`;
+                }
+                
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="deleteMember(${member.id})">✕</button>
+                    ${photoHTML}
+                    <div class="card-info">
+                        <h3 style="margin:0 0 5px 0;">${member.name}</h3>
+                        <p style="margin:0 0 5px 0; color:#333;"><strong>${member.positionName}</strong></p>
+                        <p style="margin:0; color:#666; font-size:14px;">ID: UB-${member.id}</p>
+                        <p style="margin:5px 0 0 0; color:#888; font-size:12px;">#${index + 1}</p>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        function showMembers() {
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('historyContent').style.display = 'none';
+            updateDisplay();
+        }
+        
+        function showHistory() {
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('historyContent').style.display = 'block';
+            
+            document.getElementById('historyText').innerHTML = `
+                <div style="background:#f5f5f5; padding:20px; border-radius:10px;">
+                    <h3>SEJARAH UNBROKEN BROTHERS</h3>
+                    <p>Total anggota: ${members.length}</p>
+                    <p>Tanggal pembuatan: 2024</p>
+                    <p>Anggota pertama: ${members.length > 0 ? members[0].name : 'Belum ada'}</p>
+                </div>
+            `;
+        }
+        
+        // Notification
+        function showMessage(text, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = text;
+            notification.style.display = 'block';
+            notification.style.background = type === 'error' ? '#ff4444' : '#00aa00';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Enter key untuk save
+        document.getElementById('name').onkeypress = function(e) {
+            if (e.key === 'Enter') addMember();
+        };
+        
+        // Photo input change
+        document.getElementById('photoInput').onchange = function() {
+            if (this.files.length > 0) {
+                document.getElementById('photoArea').innerHTML = '✅ ' + this.files[0].name;
+            }
+        };
+        
+        // Init
+        window.onload = function() {
+            loadData();
+            showMembers();
+        };
+    </script>
+</body>
+</html>
